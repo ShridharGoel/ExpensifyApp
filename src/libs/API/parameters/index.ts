@@ -145,6 +145,7 @@ export type {default as UpdateDigitsTravelBillingPayableAccountParams} from './U
 export type {default as SyncPolicyToZohoBooksParams} from './SyncPolicyToZohoBooksParams';
 export type {default as UpdateZohoBooksSubsidiaryParams} from './UpdateZohoBooksSubsidiaryParams';
 export type {default as UpdateZohoBooksFieldMappingParams} from './UpdateZohoBooksFieldMappingParams';
+export type {default as UpdateZohoBooksCanCreateVendorsParams} from './UpdateZohoBooksCanCreateVendorsParams';
 export type {default as UpdateZohoBooksEnableNewCategoriesParams} from './UpdateZohoBooksEnableNewCategoriesParams';
 export type {default as UpdateZohoBooksSyncTaxRatesParams} from './UpdateZohoBooksSyncTaxRatesParams';
 export type {default as UpdateZohoBooksExporterParams} from './UpdateZohoBooksExporterParams';

@@ -4,6 +4,7 @@ import type {
     UpdateZohoBooksAutoCreateVendorParams,
     UpdateZohoBooksAutoSyncParams,
     UpdateZohoBooksBillPaymentAccountParams,
+    UpdateZohoBooksCanCreateVendorsParams,
     UpdateZohoBooksCardProgramAccountParams,
     UpdateZohoBooksCreditCardAccountParams,
     UpdateZohoBooksDefaultVendorParams,
@@ -598,6 +599,15 @@ function updateZohoBooksEnableNewCategories(policyID: string, enabled: ZohoBooks
     write(WRITE_COMMANDS.UPDATE_ZOHO_BOOKS_ENABLE_NEW_CATEGORIES, parameters, onyxData);
 }
 
+function updateZohoBooksCanCreateVendors(policyID: string, enabled: boolean, oldEnabled?: ZohoBooksConnectionsConfig['canCreateVendors']) {
+    const onyxData = prepareZohoBooksOnyxData(policyID, CONST.ZOHO_BOOKS_CONFIG.CAN_CREATE_VENDORS, enabled, oldEnabled ?? null);
+    const parameters: UpdateZohoBooksCanCreateVendorsParams = {
+        policyID,
+        enabled,
+    };
+    write(WRITE_COMMANDS.UPDATE_ZOHO_BOOKS_CAN_CREATE_VENDORS, parameters, onyxData);
+}
+
 function updateZohoBooksSyncTaxRates(policyID: string, enabled: ZohoBooksCoding['syncTaxRates'], oldEnabled?: ZohoBooksCoding['syncTaxRates']) {
     const onyxData = prepareZohoBooksCodingOnyxData(policyID, CONST.ZOHO_BOOKS_CONFIG.SYNC_TAX_RATES, enabled, oldEnabled ?? null);
     const parameters: UpdateZohoBooksSyncTaxRatesParams = {
@@ -803,6 +813,7 @@ export {
     clearZohoBooksErrorField,
     updateZohoBooksSubsidiary,
     updateZohoBooksEnableNewCategories,
+    updateZohoBooksCanCreateVendors,
     updateZohoBooksSyncTaxRates,
     updateZohoBooksFieldMapping,
     updateZohoBooksExporter,

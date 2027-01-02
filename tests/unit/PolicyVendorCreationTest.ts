@@ -1,6 +1,7 @@
 import type {LocaleContextProps} from '@components/LocaleContextProvider';
 
 import {updateNetSuiteCanCreateVendors} from '@libs/actions/connections/NetSuiteCommands';
+import {updateZohoBooksCanCreateVendors} from '@libs/actions/connections/ZohoBooks';
 import {createPolicyVendor, isOptimisticVendorID} from '@libs/actions/Policy/Vendor';
 import * as API from '@libs/API';
 import {WRITE_COMMANDS} from '@libs/API/types';
@@ -188,6 +189,121 @@ describe('Policy vendor creation', () => {
 
             // Then creation is not allowed
             expect(canCreatePolicyVendor(disabledNetSuitePolicy)).toBe(false);
+        });
+
+        it('returns true for configured Zoho Books admins only when canCreateVendors is enabled', () => {
+            // Given a configured Zoho Books workspace with canCreateVendors enabled
+            const basePolicy = createRandomPolicy(4);
+            const zohoBooksAdminPolicy: Policy = {
+                ...basePolicy,
+                id: 'policy4',
+                role: CONST.POLICY.ROLE.ADMIN,
+                connections: {
+                    zohoBooks: createMock<Connections['zohoBooks']>({
+                        config: {
+                            isConfigured: true,
+                            canCreateVendors: true,
+                        },
+                    }),
+                },
+            };
+
+            // When checking if an admin can create a vendor and resolving the integration name
+            // Then creation is allowed and returns Zoho Books
+            expect(canCreatePolicyVendor(zohoBooksAdminPolicy)).toBe(true);
+            const mockTranslate: LocaleContextProps['translate'] = (path, ...parameters) => translate(CONST.LOCALES.EN, path, ...parameters);
+            expect(getVendorCreationIntegrationName(zohoBooksAdminPolicy, mockTranslate)).toBe(CONST.POLICY.CONNECTIONS.NAME_USER_FRIENDLY.zohoBooks);
+
+            // Given the Zoho Books toggle is turned off
+            const disabledZohoBooksPolicy: Policy = {
+                ...zohoBooksAdminPolicy,
+                connections: {
+                    zohoBooks: createMock<Connections['zohoBooks']>({
+                        config: {
+                            isConfigured: true,
+                            canCreateVendors: false,
+                        },
+                    }),
+                },
+            };
+
+            // Then creation is not allowed
+            expect(canCreatePolicyVendor(disabledZohoBooksPolicy)).toBe(false);
+
+            // Given the Zoho Books connection is not configured
+            const unconfiguredZohoBooksPolicy: Policy = {
+                ...zohoBooksAdminPolicy,
+                connections: {
+                    zohoBooks: createMock<Connections['zohoBooks']>({
+                        config: {
+                            isConfigured: false,
+                            canCreateVendors: true,
+                        },
+                    }),
+                },
+            };
+
+            // Then creation is not allowed
+            expect(canCreatePolicyVendor(unconfiguredZohoBooksPolicy)).toBe(false);
+        });
+
+        it('writes UpdateZohoBooksCanCreateVendors with optimistic, success, and failure Onyx payloads', () => {
+            // Given a Zoho Books policy ID
+            // When the admin enables Create Zoho Books vendors
+            updateZohoBooksCanCreateVendors('policy4', true, false);
+
+            // Then API.write is called with UpdateZohoBooksCanCreateVendors and the expected optimistic/success/failure payloads
+            expect(writeSpy).toHaveBeenCalledTimes(1);
+            const [command, params, onyxData] = writeSpy.mock.calls.at(0) ?? [];
+            expect(command).toBe(WRITE_COMMANDS.UPDATE_ZOHO_BOOKS_CAN_CREATE_VENDORS);
+            expect(params).toEqual({policyID: 'policy4', enabled: true});
+
+            const policyKey = `${ONYXKEYS.COLLECTION.POLICY}policy4`;
+            expect(onyxData?.optimisticData).toMatchObject([
+                {
+                    key: policyKey,
+                    value: {
+                        connections: {
+                            zohoBooks: {
+                                config: {
+                                    canCreateVendors: true,
+                                    pendingFields: {canCreateVendors: CONST.RED_BRICK_ROAD_PENDING_ACTION.UPDATE},
+                                    errorFields: {canCreateVendors: null},
+                                },
+                            },
+                        },
+                    },
+                },
+            ]);
+            expect(onyxData?.successData).toMatchObject([
+                {
+                    key: policyKey,
+                    value: {
+                        connections: {
+                            zohoBooks: {
+                                config: {
+                                    pendingFields: {canCreateVendors: null},
+                                },
+                            },
+                        },
+                    },
+                },
+            ]);
+            expect(onyxData?.failureData).toMatchObject([
+                {
+                    key: policyKey,
+                    value: {
+                        connections: {
+                            zohoBooks: {
+                                config: {
+                                    canCreateVendors: false,
+                                    pendingFields: {canCreateVendors: null},
+                                },
+                            },
+                        },
+                    },
+                },
+            ]);
         });
 
         it('writes UpdateNetSuiteCanCreateVendors with optimistic, success, and failure Onyx payloads', () => {

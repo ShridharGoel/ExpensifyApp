@@ -5264,6 +5264,7 @@ const CONST = {
     ZOHO_BOOKS_CONFIG: {
         SUBSIDIARY_ID: 'subsidiaryID',
         ENABLE_NEW_CATEGORIES: 'enableNewCategories',
+        CAN_CREATE_VENDORS: 'canCreateVendors',
         SYNC_TAX_RATES: 'syncTaxRates',
         EXPORTER: 'exporter',
         EXPORT_DATE: 'exportDate',

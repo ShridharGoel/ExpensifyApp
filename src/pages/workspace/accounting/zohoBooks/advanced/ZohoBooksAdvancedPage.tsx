@@ -12,6 +12,7 @@ import useAccordionAnimation from '@hooks/useAccordionAnimation';
 import useExpensifyCardProgramFeeds from '@hooks/useExpensifyCardProgramFeeds';
 import useLocalize from '@hooks/useLocalize';
 import useOnyx from '@hooks/useOnyx';
+import usePermissions from '@hooks/usePermissions';
 import useThemeStyles from '@hooks/useThemeStyles';
 import useTravelBillingFundID from '@hooks/useTravelBillingFundID';
 
@@ -19,6 +20,7 @@ import {
     clearZohoBooksErrorField,
     updateZohoBooksAutoCreateVendor,
     updateZohoBooksAutoSync,
+    updateZohoBooksCanCreateVendors,
     updateZohoBooksSyncExpensifyCardSettlements,
     updateZohoBooksSyncReimbursedReports,
     updateZohoBooksSyncTravelBillingSettlements,
@@ -27,6 +29,7 @@ import {getCardSettings, isExpensifyCardFullySetUp} from '@libs/CardUtils';
 import {getLatestErrorField} from '@libs/ErrorUtils';
 import Navigation from '@libs/Navigation/Navigation';
 import {areSettingsInErrorFields, settingsPendingAction} from '@libs/PolicyUtils';
+import {isZohoBooksVendorMatchingActive} from '@libs/PolicyUtils/vendor';
 import {getIsTravelBillingEnabled, getTravelBillingCardSettingsKey} from '@libs/TravelBillingUtils';
 
 import withPolicyConnections from '@pages/workspace/withPolicyConnections';
@@ -46,6 +49,7 @@ import {View} from 'react-native';
 
 function ZohoBooksAdvancedPage({policy}: WithPolicyConnectionsProps) {
     const {translate} = useLocalize();
+    const {isBetaEnabled} = usePermissions();
     const [session] = useOnyx(ONYXKEYS.SESSION, {selector: authTokenTypeSelector});
     const styles = useThemeStyles();
     const policyID = policy?.id;
@@ -53,6 +57,10 @@ function ZohoBooksAdvancedPage({policy}: WithPolicyConnectionsProps) {
     const zohoBooksData = policy?.connections?.zohoBooks?.data;
     const autoSync = zohoBooksConfig?.autoSync?.enabled ?? false;
     const autoCreateVendor = zohoBooksConfig?.export?.autoCreateVendor ?? false;
+    const canCreateVendors = zohoBooksConfig?.canCreateVendors ?? false;
+    const shouldShowCreateVendorsToggle = isBetaEnabled(CONST.BETAS.VENDOR_MATCHING) && isZohoBooksVendorMatchingActive(policy);
+    const createVendorsTitle = translate('workspace.accounting.createVendors', CONST.POLICY.CONNECTIONS.NAME_USER_FRIENDLY.zohoBooks);
+    const createVendorsDescription = translate('workspace.accounting.createVendorsDescription', CONST.POLICY.CONNECTIONS.NAME_USER_FRIENDLY.zohoBooks);
     const accountingMethod = zohoBooksConfig?.export?.accountingMethod ?? COMMON_CONST.INTEGRATIONS.ACCOUNTING_METHOD.ACCRUAL;
     const syncReimbursedReports = zohoBooksConfig?.sync?.syncReimbursedReports ?? true;
     const billPaymentAccount = zohoBooksData?.bankAccounts?.find((account) => account.id === zohoBooksConfig?.sync?.billPaymentAccountID);
@@ -141,6 +149,21 @@ function ZohoBooksAdvancedPage({policy}: WithPolicyConnectionsProps) {
                 errors={getLatestErrorField(zohoBooksConfig ?? {}, CONST.ZOHO_BOOKS_CONFIG.AUTO_CREATE_VENDOR)}
                 onCloseError={() => policyID && clearZohoBooksErrorField(policyID, CONST.ZOHO_BOOKS_CONFIG.AUTO_CREATE_VENDOR)}
             />
+            {shouldShowCreateVendorsToggle && (
+                <ToggleSettingOptionRow
+                    title={createVendorsTitle}
+                    subtitle={createVendorsDescription}
+                    switchAccessibilityLabel={createVendorsDescription}
+                    switchSentryLabel={CONST.SENTRY_LABEL.WORKSPACE.ACCOUNTING.ZOHO_BOOKS.CAN_CREATE_VENDORS_SWITCH}
+                    shouldPlaceSubtitleBelowSwitch
+                    wrapperStyle={[styles.mv3, styles.mh5]}
+                    isActive={canCreateVendors}
+                    onToggle={(isEnabled: boolean) => policyID && updateZohoBooksCanCreateVendors(policyID, isEnabled, zohoBooksConfig?.canCreateVendors)}
+                    pendingAction={settingsPendingAction([CONST.ZOHO_BOOKS_CONFIG.CAN_CREATE_VENDORS], zohoBooksConfig?.pendingFields)}
+                    errors={getLatestErrorField(zohoBooksConfig ?? {}, CONST.ZOHO_BOOKS_CONFIG.CAN_CREATE_VENDORS)}
+                    onCloseError={() => policyID && clearZohoBooksErrorField(policyID, CONST.ZOHO_BOOKS_CONFIG.CAN_CREATE_VENDORS)}
+                />
+            )}
             <View style={[styles.mv3, styles.mh5, styles.borderTop]} />
             <ToggleSettingOptionRow
                 title={translate('workspace.zohoBooks.syncReimbursedReports')}

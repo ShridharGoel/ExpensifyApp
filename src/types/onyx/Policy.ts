@@ -3157,6 +3157,9 @@ type ZohoBooksConnectionsConfig = OnyxCommon.OnyxValueWithOfflineFeedback<
         /** Whether to enable a new Expense Category into Expensify */
         enableNewCategories: boolean;
 
+        /** Whether workspace admins can create new Zoho Books vendors from Expensify */
+        canCreateVendors?: boolean;
+
         /** Coding settings */
         coding?: ZohoBooksCoding;
 
@@ -3175,7 +3178,7 @@ type ZohoBooksConnectionsConfig = OnyxCommon.OnyxValueWithOfflineFeedback<
         /** Collection of form field errors  */
         errorFields?: OnyxCommon.ErrorFields;
     },
-    ZohoBooksCodingOfflineFeedbackKeys | ZohoBooksExportOfflineFeedbackKeys | keyof ZohoBooksAutoSync | keyof ZohoBooksSync
+    'canCreateVendors' | ZohoBooksCodingOfflineFeedbackKeys | ZohoBooksExportOfflineFeedbackKeys | keyof ZohoBooksAutoSync | keyof ZohoBooksSync
 >;
 
 /**
