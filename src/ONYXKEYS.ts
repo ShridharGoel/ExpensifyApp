@@ -1115,8 +1115,8 @@ const ONYXKEYS = {
         DOMAIN: 'domain_',
 
         DOWNLOAD: 'download_',
-        EXPORT_DOWNLOAD: 'nvp_exportDownload_',
-        BULK_ACTION: 'nvp_bulkAction_',
+        EXPORT_DOWNLOAD: 'nvp_private_exportDownload_',
+        BULK_ACTION: 'nvp_private_bulkAction_',
         POLICY: 'policy_',
         POLICY_DRAFTS: 'policyDrafts_',
         POLICY_JOIN_MEMBER: 'policyJoinMember_',
